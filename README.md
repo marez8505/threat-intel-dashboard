@@ -106,6 +106,10 @@ threat-intel-dashboard/
 
 ---
 
+## Security
+
+The API has no built-in authentication and stores enrichment history locally, so it binds to `127.0.0.1` by default. Set `HOST=0.0.0.0` only when a trusted reverse proxy or network is in place; anyone who can reach the API can otherwise read or clear lookup history and trigger enrichment. Do not expose it to untrusted networks. Geolocation uses ip-api.com over plain HTTP on the free tier (HTTPS returns 403 there).
+
 ## API Endpoints
 
 | Method | Endpoint | Description |

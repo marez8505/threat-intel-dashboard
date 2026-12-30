@@ -4,6 +4,7 @@ const cors = require('cors');
 const enrichRouter = require('./routes/enrich');
 const historyRouter = require('./routes/history');
 const exportRouter = require('./routes/export');
+const { getBindHost } = require('./utils/bindHost');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -47,8 +48,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`\n🛡️  Threat Intel Dashboard — Backend running on http://localhost:${PORT}`);
+// Bind to loopback by default: the API has no authentication and stores
+// enrichment history. Set HOST explicitly (for example 0.0.0.0) only when a
+// trusted proxy or network is in place.
+const HOST = getBindHost();
+
+app.listen(PORT, HOST, () => {
+  console.log(`\n🛡️  Threat Intel Dashboard — Backend running on http://${HOST}:${PORT}`);
   console.log(`   VirusTotal API: ${process.env.VIRUSTOTAL_API_KEY ? '✅ Configured' : '⚠️  Not configured'}`);
   console.log(`   AbuseIPDB API: ${process.env.ABUSEIPDB_API_KEY ? '✅ Configured' : '⚠️  Not configured'}`);
   console.log(`   Geolocation (ip-api.com): ✅ No key needed\n`);
